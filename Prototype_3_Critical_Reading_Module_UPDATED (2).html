@@ -1,0 +1,2621 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Critical Reading and AI Literacy - Interactive Module</title>
+    <style>
+        :root {
+            --color-primary: #0284c7;
+            --color-primary-hover: #0369a1;
+            --color-bg-base: #ffffff;
+            --color-bg-surface: #f1f5f9;
+            --color-text-primary: #0f172a;
+            --color-text-secondary: #475569;
+            --color-border: #cbd5e1;
+            --color-success: #10b981;
+            --color-warning: #f59e0b;
+            --color-error: #ef4444;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --color-bg-base: #0f172a;
+                --color-bg-surface: #1e293b;
+                --color-text-primary: #f1f5f9;
+                --color-text-secondary: #cbd5e1;
+                --color-border: #334155;
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--color-bg-base);
+            color: var(--color-text-primary);
+            line-height: 1.6;
+        }
+
+        /* ===== LOGIN MODAL STYLES ===== */
+        .login-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+        }
+
+        .login-modal {
+            background: var(--color-bg-base);
+            padding: 2.5rem;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 450px;
+            width: 90%;
+        }
+
+        .login-modal h2 {
+            margin-bottom: 1.5rem;
+            color: var(--color-primary);
+            text-align: center;
+            font-size: 1.8rem;
+        }
+
+        .login-modal .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .login-modal label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--color-text-primary);
+        }
+
+        .login-modal input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid var(--color-border);
+            border-radius: 6px;
+            font-size: 1rem;
+            background: var(--color-bg-surface);
+            color: var(--color-text-primary);
+        }
+
+        .login-modal input:focus {
+            outline: none;
+            border-color: var(--color-primary);
+        }
+
+        .login-modal button {
+            width: 100%;
+            padding: 0.875rem;
+            background: var(--color-primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .login-modal button:hover {
+            background: var(--color-primary-hover);
+        }
+
+        .login-modal button:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        .login-modal .error-message {
+            color: var(--color-error);
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+            display: none;
+        }
+
+        .login-modal .info-text {
+            text-align: center;
+            color: var(--color-text-secondary);
+            font-size: 0.875rem;
+            margin-top: 1rem;
+        }
+
+        /* ===== LOCKED MODULE STYLES ===== */
+        .exercise-locked {
+            opacity: 0.5;
+            pointer-events: none;
+            position: relative;
+        }
+
+        .exercise-locked::before {
+            content: '🔒 Complete previous module to unlock';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(239, 68, 68, 0.95);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            z-index: 10;
+            white-space: nowrap;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+            color: white;
+            padding: 2rem 1rem;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .header .subtitle {
+            font-size: 0.9rem;
+            opacity: 0.95;
+            margin-top: 0.5rem;
+        }
+
+        /* ===== PROGRESS TRACKER STYLES ===== */
+        .progress-tracker {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem;
+            margin: 0;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .progress-header h3 {
+            margin: 0;
+            font-size: 1.3rem;
+        }
+
+        .progress-text {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .progress-bar-container {
+            background: rgba(255, 255, 255, 0.3);
+            height: 24px;
+            border-radius: 12px;
+            overflow: hidden;
+            margin: 0.75rem auto;
+            max-width: 1200px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #4ade80 0%, #22c55e 100%);
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.85rem;
+        }
+
+        .progress-indicators {
+            display: flex;
+            justify-content: center;
+            gap: 0.75rem;
+            margin: 1rem auto;
+            max-width: 1200px;
+        }
+
+        .progress-indicator {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            cursor: help;
+            transition: all 0.3s ease;
+        }
+
+        .progress-indicator.completed {
+            background: #22c55e;
+            transform: scale(1.05);
+        }
+
+        .progress-completion-text {
+            text-align: center;
+            font-size: 1rem;
+            margin: 0.5rem 0 0 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        /* ===== UNIFIED TAB NAVIGATION ===== */
+        .tab-navigation {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 0.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .tab-button {
+            background: var(--color-bg-surface);
+            border: 2px solid var(--color-border);
+            padding: 0.75rem 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--color-text-primary);
+            border-radius: 8px;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+        }
+
+        .tab-button:hover {
+            background: var(--color-primary);
+            color: white;
+            border-color: var(--color-primary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .tab-button.active {
+            background: var(--color-primary);
+            color: white;
+            border-color: var(--color-primary);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .tab-content {
+            display: none;
+            padding: 2rem 0;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section {
+            background: var(--color-bg-surface);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .section h2 {
+            color: var(--color-primary);
+            margin-bottom: 1rem;
+            font-size: 1.8rem;
+        }
+
+        .section h3 {
+            color: var(--color-primary);
+            margin-top: 1.5rem;
+            margin-bottom: 0.75rem;
+            font-size: 1.3rem;
+        }
+
+        .section ul,
+        .section ol {
+            margin-left: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .section li {
+            margin-bottom: 0.5rem;
+        }
+
+        .input-group {
+            margin: 1.5rem 0;
+        }
+
+        .input-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--color-text-primary);
+        }
+
+        .input-group textarea,
+        .input-group input[type="text"],
+        .input-group input[type="url"] {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid var(--color-border);
+            border-radius: 8px;
+            font-size: 1rem;
+            background: var(--color-bg-base);
+            color: var(--color-text-primary);
+            font-family: inherit;
+            transition: border-color 0.3s ease;
+        }
+
+        .input-group textarea:focus,
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--color-primary);
+        }
+
+        .input-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        /* ===== BUTTON STYLES ===== */
+        .btn {
+            background: var(--color-primary);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn:hover {
+            background: var(--color-primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-secondary {
+            background: var(--color-bg-surface);
+            color: var(--color-text-primary);
+            border: 2px solid var(--color-border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--color-bg-base);
+            border-color: var(--color-primary);
+        }
+
+        .btn-success {
+            background: var(--color-success);
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .btn-danger {
+            background: var(--color-error);
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        /* ===== EXAMPLES AND HIGHLIGHTS ===== */
+        .example-box {
+            background: var(--color-bg-base);
+            border-left: 4px solid var(--color-primary);
+            padding: 1rem 1.5rem;
+            margin: 1rem 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .example-box strong {
+            color: var(--color-primary);
+        }
+
+        .highlight {
+            background: linear-gradient(120deg, #fef3c7 0%, #fde68a 100%);
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .highlight {
+                background: linear-gradient(120deg, #854d0e 0%, #a16207 100%);
+            }
+        }
+
+        /* ===== DASHBOARD STYLES ===== */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .dashboard-card {
+            background: var(--color-bg-base);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 2px solid var(--color-border);
+            transition: all 0.3s ease;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        .dashboard-card h3 {
+            color: var(--color-primary);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .module-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .module-list li {
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            background: var(--color-bg-surface);
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .module-status {
+            font-size: 0.85rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-weight: 500;
+        }
+
+        .status-completed {
+            background: var(--color-success);
+            color: white;
+        }
+
+        .status-in-progress {
+            background: var(--color-warning);
+            color: white;
+        }
+
+        .status-not-started {
+            background: var(--color-border);
+            color: var(--color-text-secondary);
+        }
+
+        .badge-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .badge {
+            text-align: center;
+            padding: 1rem;
+            background: var(--color-bg-surface);
+            border-radius: 12px;
+            border: 2px solid var(--color-border);
+            transition: all 0.3s ease;
+        }
+
+        .badge.earned {
+            border-color: var(--color-success);
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+            transform: scale(1.05);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .badge.earned {
+                background: linear-gradient(135deg, #065f46 0%, #047857 100%);
+            }
+        }
+
+        .badge.locked {
+            opacity: 0.5;
+        }
+
+        .badge-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .badge-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        /* ===== CERTIFICATE STYLES ===== */
+        .certificate-container {
+            background: white;
+            color: #0f172a;
+            padding: 2cm 2.5cm;
+            margin: 2rem auto;
+            max-width: 297mm;
+            min-height: 210mm;
+            border: 8px double #0284c7;
+            text-align: center;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+            display: none;
+            page-break-inside: avoid;
+        }
+
+        .cert-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+            gap: 2rem;
+        }
+
+        .cert-logo {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+        }
+
+        .cert-header-text {
+            flex: 1;
+            text-align: center;
+        }
+
+        .cert-header-text .republic {
+            font-size: 0.9rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .cert-header-text .department {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 0.25rem;
+        }
+
+        .cert-header-text .division {
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .cert-header-text .school-name {
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 0.25rem;
+        }
+
+        .cert-header-text .school-location {
+            font-size: 0.85rem;
+            color: #475569;
+        }
+
+        .certificate-container h2 {
+            color: #0f172a;
+            font-size: 2.5rem;
+            margin: 1.5rem 0 1rem 0;
+            font-family: Georgia, serif;
+            font-weight: bold;
+        }
+
+        .certificate-container .cert-subtitle {
+            font-size: 1rem;
+            color: #475569;
+            margin-bottom: 1.5rem;
+        }
+
+        .cert-awarded {
+            font-size: 0.95rem;
+            margin-bottom: 1rem;
+        }
+
+        .certificate-container .cert-name {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #0f172a;
+            margin: 1.5rem 0;
+            padding: 1rem 0;
+            border-top: 2px solid #0f172a;
+            border-bottom: 2px solid #0f172a;
+        }
+
+        .certificate-container .cert-completion {
+            font-size: 0.95rem;
+            color: #0f172a;
+            margin: 1rem 0;
+            line-height: 1.6;
+        }
+
+        .cert-modules-title {
+            font-weight: bold;
+            margin: 1.5rem 0 0.75rem 0;
+        }
+
+        .cert-modules-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+            text-align: left;
+            max-width: 600px;
+            margin: 0 auto 1.5rem auto;
+            font-size: 0.85rem;
+        }
+
+        .cert-module-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+
+        .cert-signatures {
+            display: flex;
+            justify-content: space-around;
+            margin: 2rem 0 1rem 0;
+            gap: 3rem;
+        }
+
+        .cert-signature {
+            flex: 1;
+            text-align: center;
+        }
+
+        .cert-signature-line {
+            border-top: 2px solid #0f172a;
+            margin-bottom: 0.5rem;
+            min-width: 200px;
+        }
+
+        .cert-signature-name {
+            font-weight: bold;
+            margin-bottom: 0.25rem;
+        }
+
+        .cert-signature-title {
+            font-size: 0.85rem;
+            color: #475569;
+        }
+
+        .certificate-container .cert-date {
+            font-style: italic;
+            color: #475569;
+            margin-top: 1rem;
+        }
+
+        /* ===== PRACTICE LIBRARY STYLES ===== */
+        .practice-section {
+            background: var(--color-bg-base);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border-radius: 12px;
+            border: 2px solid var(--color-border);
+        }
+
+        .practice-section h3 {
+            color: var(--color-primary);
+            margin-bottom: 1rem;
+        }
+
+        .practice-completed {
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+            border-color: var(--color-success);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .practice-completed {
+                background: linear-gradient(135deg, #065f46 0%, #047857 100%);
+            }
+        }
+
+        .completion-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--color-success);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+            margin-top: 1rem;
+        }
+
+        /* ===== POPUP STYLES ===== */
+        .completion-popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .completion-popup-content {
+            background: var(--color-bg-surface);
+            padding: 2rem;
+            border-radius: 16px;
+            text-align: center;
+            max-width: 400px;
+            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.3);
+        }
+
+        .completion-popup-content h2 {
+            color: var(--color-success);
+            margin-bottom: 1rem;
+        }
+
+        .completion-popup-content button {
+            margin-top: 1.5rem;
+        }
+
+        /* ===== RESPONSIVE DESIGN ===== */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.5rem;
+            }
+
+            .section {
+                padding: 1.5rem;
+            }
+
+            .tab-navigation {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .button-group .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+
+            .certificate-container,
+            .certificate-container * {
+                visibility: visible;
+            }
+
+            .certificate-container {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+            }
+
+            .btn {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Login Modal -->
+    <div id="loginOverlay" class="login-overlay" style="display: none;">
+        <div class="login-modal">
+            <h2>📚 Student Login</h2>
+            <p class="info-text">Please enter your information to begin the module</p>
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label for="studentName">Full Name *</label>
+                    <input type="text" id="studentNameInput" required placeholder="Enter your full name">
+                </div>
+                <div class="form-group">
+                    <label for="studentSection">Section *</label>
+                    <input type="text" id="studentSectionInput" required
+                        placeholder="Enter your section (e.g., 12 - Deimos, 12 - Europa)">
+                </div>
+                <div class="error-message" id="loginError">Please fill in all fields</div>
+                <button type="submit">Start Learning</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="header">
+        <h1>
+            <span>📚</span>
+            Critical Reading and AI Literacy
+        </h1>
+        <div class="subtitle">
+            <h3>An Interactive Learning Module for Senior High School Literacy Class</h3>
+            <p class="subtitle">Developed by Gideon L. Daganio, LPT</p>
+        </div>
+    </div>
+
+    <div class="progress-tracker">
+        <div class="progress-header">
+            <h3>Your Learning Progress</h3>
+            <div class="progress-text">
+                <span id="completedCount">0</span>/6 Modules Completed
+            </div>
+        </div>
+        <div class="progress-bar-container">
+            <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+        </div>
+        <div class="progress-indicators">
+            <div class="progress-indicator" title="Module 1">○</div>
+            <div class="progress-indicator" title="Module 2">○</div>
+            <div class="progress-indicator" title="Module 3">○</div>
+            <div class="progress-indicator" title="Module 4">○</div>
+            <div class="progress-indicator" title="Module 5">○</div>
+            <div class="progress-indicator" title="Module 6">○</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="tab-navigation">
+            <button class="tab-button active" onclick="switchTab('overview')">
+                🏠 Overview
+            </button>
+            <button class="tab-button" onclick="switchTab('dashboard')">
+                📊 Dashboard
+            </button>
+            <button class="tab-button" onclick="switchTab('critical-reading')">
+                📖 Module 1
+            </button>
+            <button class="tab-button" onclick="switchTab('strategy1')">
+                🔍 Module 2
+            </button>
+            <button class="tab-button" onclick="switchTab('strategy2')">
+                ⚖️ Module 3
+            </button>
+            <button class="tab-button" onclick="switchTab('strategy3')">
+                🔄 Module 4
+            </button>
+            <button class="tab-button" onclick="switchTab('strategy4')">
+                ❓ Module 5
+            </button>
+            <button class="tab-button" onclick="switchTab('strategy5')">
+                💬 Module 6
+            </button>
+            <button class="tab-button" onclick="switchTab('practice-library')">
+                🎯 Practice Library
+            </button>
+            <button class="tab-button" onclick="switchTab('self-assessment')">
+                📋 Self-Assessment
+            </button>
+        </div>
+
+        <!-- ===== OVERVIEW TAB ===== -->
+        <div id="overview" class="tab-content active">
+            <div class="section">
+                <h2 id="welcomeMessage">Welcome, CNSAT Students!</h2>
+                <p>This module will help you develop critical reading skills in the age of artificial intelligence.
+                    You'll learn how to evaluate sources, detect bias, question assumptions, and identify persuasive
+                    techniques in texts you encounter online and in print.</p>
+
+                <div class="example-box"
+                    style="background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%); border-left-color: #0284c7;">
+                    <strong>📚 By the end of this module, you will be able to:</strong>
+                    <ul style="margin-top: 0.75rem;">
+                        <li>Distinguish between reading comprehension and critical reading</li>
+                        <li>Investigate sources and evaluate author credibility</li>
+                        <li>Identify bias, positioning, and perspective in texts</li>
+                        <li>Read "against the grain" to find alternative interpretations</li>
+                        <li>Question "common sense" assumptions in texts</li>
+                        <li>Recognize rhetorical strategies and logical fallacies</li>
+                    </ul>
+                </div>
+
+                <div class="example-box"
+                    style="background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border-left-color: #f59e0b;">
+                    <strong>💡 Did you know?</strong> With AI tools like ChatGPT, anyone can now create
+                    professional-looking content in seconds. This means more information is available than ever
+                    before—but not all of it is trustworthy. Learning to read critically helps you separate reliable
+                    information from misleading content.
+                </div>
+
+                <h3>6 Independent Modules - Each module = 1 complete session</h3>
+                <table style="width: 100%; border-collapse: collapse; margin: 1.5rem 0;">
+                    <thead>
+                        <tr style="background: var(--color-primary); color: white;">
+                            <th style="padding: 0.75rem; text-align: left; border: 1px solid var(--color-border);">
+                                Module</th>
+                            <th style="padding: 0.75rem; text-align: left; border: 1px solid var(--color-border);">What
+                                You'll Learn</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="padding: 0.75rem; border: 1px solid var(--color-border); font-weight: 600;">
+                                Module 1</td>
+                            <td style="padding: 0.75rem; border: 1px solid var(--color-border);">Critical Reading Basics
+                                - Foundation concepts</td>
+                        </tr>
+                        <tr style="background: var(--color-bg-surface);">
+                            <td style="padding: 0.75rem; border: 1px solid var(--color-border); font-weight: 600;">
+                                Module 2</td>
+                            <td style="padding: 0.75rem; border: 1px solid var(--color-border);">Strategy 1: Source
+                                Investigation and Author Interrogation</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 0.75rem; border: 1px solid var(--color-border); font-weight: 600;">
+                                Module 3</td>
+                            <td style="padding: 0.75rem; border: 1px solid var(--color-border);">Strategy 2: Bias and
+                                Positioning Detection</td>
+                        </tr>
+                        <tr style="background: var(--color-bg-surface);">
+                            <td style="padding: 0.75rem; border: 1px solid var(--color-border); font-weight: 600;">
+                                Module 4</td>
+                            <td style="padding: 0.75rem; border: 1px solid var(--color-border);">Strategy 3: Alternative
+                                Readings and Resistant Reading</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 0.75rem; border: 1px solid var(--color-border); font-weight: 600;">
+                                Module 5</td>
+                            <td style="padding: 0.75rem; border: 1px solid var(--color-border);">Strategy 4: Questioning
+                                the Naturalness of Ideas</td>
+                        </tr>
+                        <tr style="background: var(--color-bg-surface);">
+                            <td style="padding: 0.75rem; border: 1px solid var(--color-border); font-weight: 600;">
+                                Module 6</td>
+                            <td style="padding: 0.75rem; border: 1px solid var(--color-border);">Strategy 5: Rhetorical
+                                and Argumentative Strategies</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <p style="margin-top: 1.5rem;"><em>Note: Each module is designed as a standalone session. Complete them
+                        in sequence or focus on specific strategies as needed.</em></p>
+
+                <h3>This module is designed specifically for rural high school students in the Philippines who:</h3>
+                <ul style="margin-top: 1rem;">
+                    <li>May have limited but growing access to internet and AI tools</li>
+                    <li>Need practical, applicable critical reading skills for everyday use</li>
+                    <li>Want to navigate information confidently in their studies and daily life</li>
+                    <li>Are preparing for higher education or professional careers</li>
+                </ul>
+
+                <h3>Credits & License</h3>
+                <p><strong>License:</strong> Creative Commons Attribution-NonCommercial-ShareAlike 4.0</p>
+                <p><em>You are free to share and adapt this material for non-commercial educational purposes with
+                        proper
+                        attribution.</em></p>
+                <p><strong>Module developed by:</strong> Gideon L. Daganio, LPT</p>
+
+                <div class="button-group" style="margin-top: 2rem;">
+                    <button class="btn" onclick="switchTab('dashboard')">
+                        📊 Go to Dashboard
+                    </button>
+                    <button class="btn btn-secondary" onclick="switchTab('critical-reading')">
+                        📖 Start Module 1
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== DASHBOARD TAB ===== -->
+        <div id="dashboard" class="tab-content">
+            <div class="section">
+                <h2>📊 Learning Dashboard</h2>
+                <p>Track your progress through the Critical Reading and AI Literacy modules. Complete all 6 modules to
+                    earn your certificate!</p>
+
+                <div class="dashboard-grid">
+                    <div class="dashboard-card">
+                        <h3>📈 Overall Progress</h3>
+                        <p style="font-size: 2rem; font-weight: bold; color: var(--color-primary); margin: 1rem 0;">
+                            <span id="progress-percentage">0%</span>
+                        </p>
+                        <p style="color: var(--color-text-secondary);">
+                            <span id="progress-modules">0/6</span> modules completed
+                        </p>
+                    </div>
+
+                    <div class="dashboard-card">
+                        <h3>📚 Module Status</h3>
+                        <ul class="module-list" id="module-status-list">
+                            <li>
+                                <span>Module 1: Critical Reading</span>
+                                <span class="module-status status-not-started" id="status-module-1">Not Yet
+                                    Started</span>
+                            </li>
+                            <li>
+                                <span>Module 2: Source Investigation</span>
+                                <span class="module-status status-not-started" id="status-module-2">Not Yet
+                                    Started</span>
+                            </li>
+                            <li>
+                                <span>Module 3: Bias Detection</span>
+                                <span class="module-status status-not-started" id="status-module-3">Not Yet
+                                    Started</span>
+                            </li>
+                            <li>
+                                <span>Module 4: Alternative Readings</span>
+                                <span class="module-status status-not-started" id="status-module-4">Not Yet
+                                    Started</span>
+                            </li>
+                            <li>
+                                <span>Module 5: Questioning Naturalness</span>
+                                <span class="module-status status-not-started" id="status-module-5">Not Yet
+                                    Started</span>
+                            </li>
+                            <li>
+                                <span>Module 6: Rhetorical Strategies</span>
+                                <span class="module-status status-not-started" id="status-module-6">Not Yet
+                                    Started</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="dashboard-card">
+                        <h3>🏆 Achievement Badges</h3>
+                        <div class="badge-grid">
+                            <div class="badge locked" id="badge-beginner">
+                                <div class="badge-icon">🌱</div>
+                                <div class="badge-name">Beginner</div>
+                                <div style="font-size: 0.75rem; color: var(--color-text-secondary);">Complete 1
+                                    module</div>
+                            </div>
+                            <div class="badge locked" id="badge-intermediate">
+                                <div class="badge-icon">⭐</div>
+                                <div class="badge-name">Intermediate</div>
+                                <div style="font-size: 0.75rem; color: var(--color-text-secondary);">Complete 3
+                                    modules</div>
+                            </div>
+                            <div class="badge locked" id="badge-advanced">
+                                <div class="badge-icon">🎓</div>
+                                <div class="badge-name">Expert</div>
+                                <div style="font-size: 0.75rem; color: var(--color-text-secondary);">Complete all 6
+                                    modules</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="button-group" style="margin-top: 2rem;">
+                    <button class="btn btn-secondary" onclick="exportAllModuleResponses()">
+                        📥 Download All Responses
+                    </button>
+                    <button class="btn btn-danger" onclick="clearAllModuleData()">
+                        🗑️ Clear All Data
+                    </button>
+                </div>
+            </div>
+
+            <div class="certificate-container" id="certificateContainer">
+                <div class="cert-header">
+                    <img src="data:image/jpeg;base64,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"
+                        class="cert-logo" alt="DepEd Logo">
+                    <div class="cert-header-text">
+                        <div class="republic">Republic of the Philippines</div>
+                        <div class="department">DEPARTMENT OF EDUCATION</div>
+                        <div class="division">Biliran Division</div>
+                        <div class="school-name">CABUCGAYAN NATIONAL SCHOOL OF ARTS AND TRADES</div>
+                        <div class="school-location">Libertad, Cabucgayan, Biliran</div>
+                    </div>
+                    <img src="data:image/jpeg;base64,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"
+                        class="cert-logo" alt="CNSAT Logo">
+                </div>
+
+                <h2>Certificate of Completion</h2>
+                <p class="cert-subtitle">Critical Reading and AI Literacy Interactive Module</p>
+
+                <p class="cert-awarded">This certificate is proudly awarded to</p>
+
+                <p class="cert-name" id="certStudentName">___________________________</p>
+
+                <p class="cert-completion">
+                    for successfully completing all six modules of the <strong>Critical Reading and AI Literacy</strong>
+                    interactive learning program, demonstrating proficiency in source evaluation, bias detection,
+                    resistant reading, critical thinking, and rhetorical analysis.
+                </p>
+
+                <div class="cert-modules-title">Completed Modules:</div>
+                <div class="cert-modules-grid">
+                    <div class="cert-module-item">
+                        <span>✓</span>
+                        <span>Module 1: Critical Reading Basics</span>
+                    </div>
+                    <div class="cert-module-item">
+                        <span>✓</span>
+                        <span>Module 4: Alternative Readings and Resistant Reading</span>
+                    </div>
+                    <div class="cert-module-item">
+                        <span>✓</span>
+                        <span>Module 2: Source Investigation and Author Interrogation</span>
+                    </div>
+                    <div class="cert-module-item">
+                        <span>✓</span>
+                        <span>Module 5: Questioning the Naturalness of Ideas</span>
+                    </div>
+                    <div class="cert-module-item">
+                        <span>✓</span>
+                        <span>Module 3: Bias and Positioning Detection</span>
+                    </div>
+                    <div class="cert-module-item">
+                        <span>✓</span>
+                        <span>Module 6: Rhetorical and Argumentative Strategies</span>
+                    </div>
+                </div>
+
+                <div class="cert-signatures">
+                    <div class="cert-signature">
+                        <div class="cert-signature-line"></div>
+                        <div class="cert-signature-name">Gideon L. Daganio, LPT</div>
+                        <div class="cert-signature-title">SHS Literacy Teacher</div>
+                    </div>
+                    <div class="cert-signature">
+                        <div class="cert-signature-line"></div>
+                        <div class="cert-signature-name">Arnold T. Cerera</div>
+                        <div class="cert-signature-title">School Head</div>
+                    </div>
+                </div>
+
+                <p class="cert-date">Given this <span id="certDate">February 1, 2026</span></p>
+
+                <div class="button-group" style="justify-content: center; margin-top: 2rem;">
+                    <button class="btn" onclick="downloadCertificate()">🖨️ Print Certificate</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== MODULE 1: CRITICAL READING ===== -->
+        <div id="critical-reading" class="tab-content">
+            <div class="section">
+                <h2>📖 Module 1: Critical Reading Basics</h2>
+                <p><strong>Learning Objective:</strong> Understand the fundamentals of critical reading and why it's
+                    essential in the AI age.</p>
+
+                <h3>What is Critical Reading?</h3>
+                <p>Critical reading goes beyond simply understanding the words on a page. It involves:</p>
+                <ul>
+                    <li><strong>Active engagement</strong> with the text</li>
+                    <li><strong>Questioning</strong> the author's assumptions and arguments</li>
+                    <li><strong>Evaluating</strong> evidence and reasoning</li>
+                    <li><strong>Recognizing</strong> bias and perspective</li>
+                    <li><strong>Making connections</strong> to other knowledge</li>
+                </ul>
+
+                <div class="example-box">
+                    <strong>Example:</strong> When reading an article about climate change, a critical reader doesn't
+                    just absorb the information. They ask: Who wrote this? What's their background? What evidence do
+                    they provide? Are there alternative viewpoints? What might they be leaving out?
+                </div>
+
+                <h3>Why Critical Reading Matters in the AI Age</h3>
+                <p>In an era where AI can generate convincing text, images, and videos, critical reading skills are more
+                    important than ever:</p>
+                <ul>
+                    <li><span class="highlight">Information overload</span> requires us to filter and evaluate sources
+                    </li>
+                    <li><span class="highlight">AI-generated content</span> can be misleading or contain fabricated
+                        information</li>
+                    <li><span class="highlight">Echo chambers</span> on social media reinforce existing beliefs</li>
+                    <li><span class="highlight">Deepfakes and manipulated media</span> make visual evidence less
+                        reliable</li>
+                </ul>
+
+                <h3>📝 Reflection Activity</h3>
+                <div class="input-group">
+                    <label for="cr-experience">Describe a time when you encountered information that seemed credible at
+                        first but turned out to be misleading or false. What made you question it?</label>
+                    <textarea id="cr-experience" placeholder="Share your experience here..."></textarea>
+                </div>
+
+                <div class="input-group">
+                    <label for="cr-challenges">What challenges do you face when trying to evaluate information online?
+                        (e.g., time constraints, conflicting sources, technical jargon)</label>
+                    <textarea id="cr-challenges" placeholder="Describe your challenges..."></textarea>
+                </div>
+
+                <div class="input-group">
+                    <label for="cr-goals">What specific skills would you like to develop through this module?</label>
+                    <textarea id="cr-goals" placeholder="List your learning goals..."></textarea>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-success" onclick="completeModule(1, 'Critical Reading Basics')">
+                        ✓ Complete Module 1
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== MODULE 2: SOURCE INVESTIGATION ===== -->
+        <div id="strategy1" class="tab-content">
+            <div class="section">
+                <h2>🔍 Module 2: Source Investigation</h2>
+                <p><strong>Strategy:</strong> Investigate the source - Look up the author, publisher, and their
+                    credentials and affiliations.</p>
+
+                <h3>Why Source Investigation Matters</h3>
+                <p>Understanding who created information and why they created it is fundamental to critical reading. The
+                    source can reveal:</p>
+                <ul>
+                    <li><strong>Expertise:</strong> Does the author have relevant credentials?</li>
+                    <li><strong>Bias:</strong> What affiliations or interests might influence their perspective?</li>
+                    <li><strong>Credibility:</strong> Is this a reputable publisher or platform?</li>
+                    <li><strong>Motivation:</strong> What's the purpose of sharing this information?</li>
+                </ul>
+
+                <h3>How to Investigate Sources</h3>
+                <div class="example-box">
+                    <strong>Step-by-step approach:</strong>
+                    <ol>
+                        <li>Identify the author and publisher</li>
+                        <li>Search for the author's credentials and background</li>
+                        <li>Check the publisher's reputation and potential biases</li>
+                        <li>Look for "About" pages or mission statements</li>
+                        <li>Verify information through independent fact-checking sites</li>
+                    </ol>
+                </div>
+
+                <div class="example-box">
+                    <strong>Red flags to watch for:</strong>
+                    <ul>
+                        <li>Anonymous authors or unclear sources</li>
+                        <li>Sensationalist or clickbait headlines</li>
+                        <li>Lack of citations or evidence</li>
+                        <li>Sites designed to look like legitimate news sources</li>
+                        <li>URLs that mimic trusted domains (e.g., "CNN.com.co" instead of "CNN.com")</li>
+                    </ul>
+                </div>
+
+                <h3>🔬 Practice Exercise</h3>
+                <div id="module2-exercise" class="exercise-locked">
+                    <div class="input-group">
+                        <label for="si-url">Find an article or website about a current topic you're interested in. Paste
+                            the
+                            URL here:</label>
+                        <input type="url" id="si-url" placeholder="https://example.com/article">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="si-author">Who is the author? What are their credentials and affiliations?</label>
+                        <textarea id="si-author"
+                            placeholder="Research and describe the author's background..."></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="si-publisher">Who is the publisher? What is their reputation and potential
+                            bias?</label>
+                        <textarea id="si-publisher" placeholder="Investigate the publishing organization..."></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="si-credibility">Based on your investigation, how credible do you think this source
+                            is?
+                            Explain your reasoning.</label>
+                        <textarea id="si-credibility"
+                            placeholder="Evaluate the source's credibility and explain why..."></textarea>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn btn-success" onclick="completeModule(2, 'Source Investigation')">
+                            ✓ Complete Module 2
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== MODULE 3: BIAS DETECTION ===== -->
+        <div id="strategy2" class="tab-content">
+            <div class="section">
+                <h2>⚖️ Module 3: Bias Detection</h2>
+                <p><strong>Strategy:</strong> Check for bias - Consider what perspectives or stakeholders are missing or
+                    marginalized in the text.</p>
+
+                <h3>Understanding Bias</h3>
+                <p>Every piece of information comes from a particular perspective. Bias isn't always intentional or
+                    malicious - it can result from:</p>
+                <ul>
+                    <li><strong>Cultural background:</strong> The author's worldview shapes how they present
+                        information</li>
+                    <li><strong>Financial interests:</strong> Funding sources can influence research and reporting</li>
+                    <li><strong>Political ideology:</strong> Political leanings affect topic selection and framing</li>
+                    <li><strong>Selection bias:</strong> Choosing which facts to include or exclude</li>
+                </ul>
+
+                <h3>Types of Bias to Look For</h3>
+                <div class="example-box">
+                    <strong>Common types of bias:</strong>
+                    <ul>
+                        <li><strong>Confirmation bias:</strong> Favoring information that confirms existing beliefs</li>
+                        <li><strong>Selection bias:</strong> Cherry-picking data that supports a conclusion</li>
+                        <li><strong>Omission bias:</strong> Leaving out important context or counterarguments</li>
+                        <li><strong>Framing bias:</strong> How information is presented affects interpretation</li>
+                        <li><strong>Algorithmic bias:</strong> AI systems reflecting biases in their training data</li>
+                    </ul>
+                </div>
+
+                <h3>Questions to Ask</h3>
+                <ul>
+                    <li>Whose voices are represented in this text?</li>
+                    <li>Whose perspectives are missing?</li>
+                    <li>Who benefits from this narrative?</li>
+                    <li>Who might be harmed or marginalized?</li>
+                    <li>What alternative viewpoints exist?</li>
+                </ul>
+
+                <h3>🎯 Application Exercise</h3>
+                <div id="module3-exercise" class="exercise-locked">
+                    <div class="input-group">
+                        <label for="bd-text">Find a news article or social media post about a controversial topic. Paste
+                            a
+                            link or brief summary:</label>
+                        <textarea id="bd-text" placeholder="Paste link or summarize the content..."></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="bd-bias">What biases can you identify in this text? Consider language, framing, and
+                            what's included/excluded.</label>
+                        <textarea id="bd-bias" placeholder="Analyze the biases you detect..."></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="bd-missing">What perspectives or stakeholders are missing from this narrative? Who
+                            isn't
+                            being heard?</label>
+                        <textarea id="bd-missing" placeholder="Identify missing voices and perspectives..."></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="bd-alternative">How might this topic be presented differently from another
+                            perspective?
+                            Describe an alternative framing.</label>
+                        <textarea id="bd-alternative"
+                            placeholder="Reimagine this topic from a different viewpoint..."></textarea>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn btn-success" onclick="completeModule(3, 'Bias Detection')">
+                            ✓ Complete Module 3
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== MODULE 4: ALTERNATIVE READINGS ===== -->
+        <div id="strategy3" class="tab-content">
+            <div class="section">
+                <h2>🔄 Module 4: Alternative Readings</h2>
+                <p><strong>Strategy:</strong> Explore alternative readings - Actively search for and consider
+                    alternative interpretations of the same information.</p>
+
+                <h3>Why Multiple Perspectives Matter</h3>
+                <p>The same set of facts can support different conclusions depending on how they're interpreted. Seeking
+                    alternative readings helps you:</p>
+                <ul>
+                    <li><strong>Avoid echo chambers:</strong> Break out of filter bubbles</li>
+                    <li><strong>Develop nuanced understanding:</strong> Appreciate complexity</li>
+                    <li><strong>Strengthen critical thinking:</strong> Evaluate competing claims</li>
+                    <li><strong>Make informed decisions:</strong> Consider all sides before concluding</li>
+                </ul>
+
+                <h3>How to Find Alternative Perspectives</h3>
+                <div class="example-box">
+                    <strong>Strategies for diverse viewpoints:</strong>
+                    <ul>
+                        <li>Search for the same topic in different publications</li>
+                        <li>Look for analysis from different political or ideological perspectives</li>
+                        <li>Seek out voices from affected communities</li>
+                        <li>Read international coverage of the same event</li>
+                        <li>Consult experts from different fields</li>
+                    </ul>
+                </div>
+
+                <h3>Evaluating Competing Claims</h3>
+                <p>When you encounter different interpretations of the same information:</p>
+                <ul>
+                    <li>What evidence does each interpretation provide?</li>
+                    <li>What assumptions underlie each perspective?</li>
+                    <li>Where do they agree and disagree?</li>
+                    <li>Which interpretation is best supported by evidence?</li>
+                </ul>
+
+                <h3>🌍 Comparative Analysis Exercise</h3>
+                <div id="module4-exercise" class="exercise-locked">
+                    <div class="input-group">
+                        <label for="ar-topic">Choose a current event or controversial issue. What topic will you
+                            investigate?</label>
+                        <input type="text" id="ar-topic" placeholder="Enter your topic...">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="ar-source1">Find and summarize one perspective on this topic. Include the
+                            source:</label>
+                        <textarea id="ar-source1"
+                            placeholder="Perspective 1: Source and summary of their position..."></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="ar-source2">Find and summarize a different or opposing perspective. Include the
+                            source:</label>
+                        <textarea id="ar-source2"
+                            placeholder="Perspective 2: Source and summary of their position..."></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="ar-source3">Find a third perspective (ideally from a different angle than the first
+                            two):</label>
+                        <textarea id="ar-source3"
+                            placeholder="Perspective 3: Source and summary of their position..."></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="ar-comparison">Compare these perspectives. What do they agree on? Where do they
+                            differ?
+                            What explains these differences?</label>
+                        <textarea id="ar-comparison"
+                            placeholder="Analyze the similarities and differences..."></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="ar-conclusion">After considering multiple perspectives, what's your current
+                            understanding of this issue? Has it changed from when you started?</label>
+                        <textarea id="ar-conclusion" placeholder="Reflect on your evolving understanding..."></textarea>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn btn-success" onclick="completeModule(4, 'Alternative Readings')">
+                            ✓ Complete Module 4
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== MODULE 5: QUESTIONING NATURALNESS ===== -->
+        <div id="strategy4" class="tab-content">
+            <div class="section">
+                <h2>❓ Module 5: Questioning What Seems "Natural"</h2>
+                <p><strong>Strategy:</strong> Question naturalness - Challenge assumptions presented as inevitable or
+                    "just the way things are."</p>
+
+                <h3>Why Question Naturalness?</h3>
+                <p>Many claims are presented as natural, inevitable, or common sense to avoid scrutiny. Critical readers
+                    recognize that:</p>
+                <ul>
+                    <li><strong>Social constructs</strong> are often presented as biological or natural</li>
+                    <li><strong>Historical contingencies</strong> are framed as inevitable outcomes</li>
+                    <li><strong>Power structures</strong> are normalized through language</li>
+                    <li><strong>AI systems</strong> can appear neutral while encoding human biases</li>
+                </ul>
+
+                <h3>Phrases That Signal "Naturalness" Claims</h3>
+                <div class="example-box">
+                    <strong>Watch out for these phrases:</strong>
+                    <ul>
+                        <li>"It's just human nature..."</li>
+                        <li>"That's the way it's always been..."</li>
+                        <li>"It's only natural that..."</li>
+                        <li>"Obviously..." or "Clearly..."</li>
+                        <li>"Everyone knows..."</li>
+                        <li>"The data shows..." (without explaining methodology)</li>
+                    </ul>
+                </div>
+
+                <h3>Questions to Ask</h3>
+                <ul>
+                    <li>Who benefits from this being seen as natural or inevitable?</li>
+                    <li>What alternative arrangements are possible?</li>
+                    <li>How have things been different in other times or places?</li>
+                    <li>What assumptions underlie this "common sense"?</li>
+                    <li>How might AI systems perpetuate or challenge these assumptions?</li>
+                </ul>
+
+                <h3>💡 Critical Analysis Exercise</h3>
+                <div id="module5-exercise" class="exercise-locked">
+                    <div class="input-group">
+                        <label for="qn-example">Think of something you've heard described as "natural," "inevitable," or
+                            "just common sense." What was it?</label>
+                        <textarea id="qn-example" placeholder="Describe the claim presented as natural..."></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="qn-assumptions">What assumptions underlie this claim? What is taken for
+                            granted?</label>
+                        <textarea id="qn-assumptions" placeholder="Identify the hidden assumptions..."></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="qn-benefits">Who benefits from this being viewed as natural or inevitable? Who might
+                            be
+                            disadvantaged?</label>
+                        <textarea id="qn-benefits" placeholder="Consider who gains and who loses..."></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="qn-alternatives">What are some alternative ways of thinking about or organizing
+                            this?
+                            How have things been different historically or in other cultures?</label>
+                        <textarea id="qn-alternatives" placeholder="Imagine alternative possibilities..."></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="qn-ai">How might AI systems reinforce or challenge this assumption? Consider how AI
+                            is
+                            trained and deployed.</label>
+                        <textarea id="qn-ai"
+                            placeholder="Analyze AI's role in perpetuating or questioning this assumption..."></textarea>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn btn-success" onclick="completeModule(5, 'Questioning Naturalness')">
+                            ✓ Complete Module 5
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== MODULE 6: RHETORICAL STRATEGIES ===== -->
+        <div id="strategy5" class="tab-content">
+            <div class="section">
+                <h2>💬 Module 6: Rhetorical Strategies</h2>
+                <p><strong>Strategy:</strong> Analyze rhetorical strategies - Identify how emotional appeals, logical
+                    fallacies, and persuasive techniques shape the message.</p>
+
+                <h3>Understanding Rhetoric</h3>
+                <p>Rhetoric is the art of persuasion. Understanding rhetorical strategies helps you recognize when
+                    you're being persuaded and how:</p>
+                <ul>
+                    <li><strong>Ethos:</strong> Appeals to credibility and authority</li>
+                    <li><strong>Pathos:</strong> Appeals to emotions</li>
+                    <li><strong>Logos:</strong> Appeals to logic and reason</li>
+                </ul>
+
+                <h3>Common Rhetorical Techniques</h3>
+                <div class="example-box">
+                    <strong>Persuasive techniques to recognize:</strong>
+                    <ul>
+                        <li><strong>Loaded language:</strong> Words chosen for emotional impact</li>
+                        <li><strong>Repetition:</strong> Reinforcing messages through repetition</li>
+                        <li><strong>Metaphors and analogies:</strong> Framing issues through comparison</li>
+                        <li><strong>Rhetorical questions:</strong> Questions that imply their own answers</li>
+                        <li><strong>Appeals to authority:</strong> "Experts say..."</li>
+                        <li><strong>Bandwagon appeals:</strong> "Everyone believes..."</li>
+                    </ul>
+                </div>
+
+                <h3>Common Logical Fallacies</h3>
+                <div class="example-box">
+                    <strong>Flaws in reasoning to watch for:</strong>
+                    <ul>
+                        <li><strong>Ad hominem:</strong> Attacking the person instead of the argument</li>
+                        <li><strong>Strawman:</strong> Misrepresenting an opponent's position</li>
+                        <li><strong>False dichotomy:</strong> Presenting only two options when more exist</li>
+                        <li><strong>Slippery slope:</strong> Claiming one thing will inevitably lead to extreme
+                            outcomes</li>
+                        <li><strong>Appeal to emotion:</strong> Using feelings to bypass logical evaluation</li>
+                        <li><strong>Hasty generalization:</strong> Drawing broad conclusions from limited examples</li>
+                    </ul>
+                </div>
+
+                <h3>🎭 Rhetorical Analysis Exercise</h3>
+                <div id="module6-exercise" class="exercise-locked">
+                    <div class="input-group">
+                        <label for="rs-source">Find a persuasive text (advertisement, opinion piece, political speech,
+                            or
+                            social media post). Paste the link or text:</label>
+                        <textarea id="rs-source" placeholder="Paste the text or link here..."></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="rs-ethos">Identify appeals to ethos (credibility/authority). What credentials or
+                            authority does the author claim?</label>
+                        <textarea id="rs-ethos" placeholder="Analyze ethos appeals..."></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="rs-pathos">Identify appeals to pathos (emotion). What emotions is this text trying
+                            to
+                            evoke? How?</label>
+                        <textarea id="rs-pathos" placeholder="Analyze emotional appeals..."></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="rs-logos">Identify appeals to logos (logic/reason). What evidence or reasoning is
+                            provided?</label>
+                        <textarea id="rs-logos" placeholder="Analyze logical appeals..."></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="rs-fallacies">Can you identify any logical fallacies? Describe them and explain why
+                            they're problematic.</label>
+                        <textarea id="rs-fallacies" placeholder="Identify and explain any fallacies..."></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="rs-effective">Overall, how effective is this persuasive text? What makes it
+                            persuasive
+                            or unpersuasive?</label>
+                        <textarea id="rs-effective" placeholder="Evaluate the overall effectiveness..."></textarea>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn btn-success" onclick="completeModule(6, 'Rhetorical Strategies')">
+                            ✓ Complete Module 6
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== PRACTICE LIBRARY TAB ===== -->
+        <div id="practice-library" class="tab-content">
+            <div class="section">
+                <h2>🎯 Practice Library</h2>
+                <p>Apply your critical reading skills to real-world scenarios. Complete each practice exercise to
+                    reinforce what you've learned.</p>
+
+                <div class="practice-section" id="practice-1">
+                    <h3>Practice 1: AI-Generated Content Detection</h3>
+                    <p><strong>Scenario:</strong> You encounter a news article about a scientific breakthrough. The
+                        writing is smooth but seems to lack specific details or citations.</p>
+
+                    <div class="input-group">
+                        <label for="p1-indicators">What indicators would help you determine if this content is
+                            AI-generated? List at least 5 specific things you'd look for.</label>
+                        <textarea id="p1-indicators"
+                            placeholder="List indicators of AI-generated content..."></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="p1-verification">How would you verify the information in this article? Describe your
+                            step-by-step process.</label>
+                        <textarea id="p1-verification" placeholder="Describe your verification process..."></textarea>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn btn-success" onclick="completePractice(1)">
+                            ✓ Submit Practice 1
+                        </button>
+                    </div>
+                </div>
+
+                <div class="practice-section" id="practice-2">
+                    <h3>Practice 2: Social Media Source Evaluation</h3>
+                    <p><strong>Scenario:</strong> A viral social media post claims that a new study proves a popular
+                        health trend works. The post has thousands of shares but provides no link to the actual study.
+                    </p>
+
+                    <div class="input-group">
+                        <label for="p2-questions">What questions would you ask before sharing this post? List at least 6
+                            critical questions.</label>
+                        <textarea id="p2-questions" placeholder="List your critical questions..."></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="p2-redflags">What red flags would make you skeptical of this claim?</label>
+                        <textarea id="p2-redflags" placeholder="Identify red flags..."></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="p2-search">How would you search for the actual study mentioned? What search
+                            strategies would you use?</label>
+                        <textarea id="p2-search" placeholder="Describe your search strategy..."></textarea>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn btn-success" onclick="completePractice(2)">
+                            ✓ Submit Practice 2
+                        </button>
+                    </div>
+                </div>
+
+                <div class="practice-section" id="practice-3">
+                    <h3>Practice 3: Bias in Algorithmic Recommendations</h3>
+                    <p><strong>Scenario:</strong> You notice that your social media feed or video recommendations seem
+                        to show you increasingly extreme or one-sided content on political topics.</p>
+
+                    <div class="input-group">
+                        <label for="p3-causes">What factors might cause this algorithmic bias? Consider both technical
+                            and human elements.</label>
+                        <textarea id="p3-causes" placeholder="Analyze causes of algorithmic bias..."></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="p3-consequences">What are the potential consequences of this filter bubble for your
+                            understanding of issues?</label>
+                        <textarea id="p3-consequences" placeholder="Describe potential consequences..."></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="p3-strategies">What strategies could you use to diversify your information sources
+                            and break out of the filter bubble?</label>
+                        <textarea id="p3-strategies" placeholder="List diversification strategies..."></textarea>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn btn-success" onclick="completePractice(3)">
+                            ✓ Submit Practice 3
+                        </button>
+                    </div>
+                </div>
+
+                <div class="practice-section" id="practice-4">
+                    <h3>Practice 4: Deepfake and Manipulated Media</h3>
+                    <p><strong>Scenario:</strong> A video circulates showing a public figure making controversial
+                        statements. The video quality is slightly odd, but it's hard to tell if it's been manipulated.
+                    </p>
+
+                    <div class="input-group">
+                        <label for="p4-detection">What technical and contextual clues would you look for to determine if
+                            this video might be a deepfake?</label>
+                        <textarea id="p4-detection" placeholder="List detection techniques and clues..."></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="p4-verification">How would you verify whether this video is authentic? What sources
+                            or tools would you consult?</label>
+                        <textarea id="p4-verification" placeholder="Describe your verification approach..."></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="p4-response">If you can't definitively determine authenticity, how should you
+                            respond? Should you share it with a disclaimer? Ignore it? Something else?</label>
+                        <textarea id="p4-response" placeholder="Describe your responsible response..."></textarea>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn btn-success" onclick="completePractice(4)">
+                            ✓ Submit Practice 4
+                        </button>
+                    </div>
+                </div>
+
+                <div class="practice-section" id="practice-5">
+                    <h3>Practice 5: Corporate Messaging and "Greenwashing"</h3>
+                    <p><strong>Scenario:</strong> A major corporation releases an advertisement highlighting their
+                        commitment to sustainability, featuring beautiful nature imagery and uplifting music.</p>
+
+                    <div class="input-group">
+                        <label for="p5-analysis">Analyze this ad using all 6 critical reading strategies. What would you
+                            investigate?</label>
+                        <textarea id="p5-analysis"
+                            placeholder="Apply all 6 strategies to analyze this ad..."></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="p5-evidence">What specific evidence would you look for to verify their
+                            sustainability
+                            claims?</label>
+                        <textarea id="p5-evidence"
+                            placeholder="List evidence you'd seek to verify claims..."></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="p5-missing">What information might be missing from their public messaging? What
+                            questions aren't being addressed?</label>
+                        <textarea id="p5-missing" placeholder="Identify gaps and missing information..."></textarea>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn btn-success" onclick="completePractice(5)">
+                            ✓ Submit Practice 5
+                        </button>
+                    </div>
+                </div>
+
+                <div class="button-group" style="margin-top: 2rem;">
+                    <button class="btn" onclick="exportPracticeResponses()">
+                        📥 Download All Practice Responses
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== SELF-ASSESSMENT / REFLECTION TAB ===== -->
+        <div id="self-assessment" class="tab-content">
+            <div class="section">
+                <h2>📋 Self-Assessment and Reflection</h2>
+                <p>Take time to reflect on your learning journey through this module. Honest self-assessment helps you
+                    identify strengths and areas for continued growth.</p>
+
+                <h3>Part 1: Knowledge and Skills Assessment</h3>
+                <p style="margin-bottom: 1rem;">Rate your confidence level for each skill (1 = Not Confident, 5 = Very
+                    Confident):</p>
+
+                <div class="practice-section">
+                    <div class="input-group">
+                        <label>1. I can distinguish between basic reading comprehension and critical reading.</label>
+                        <div style="display: flex; gap: 1rem; margin-top: 0.5rem;">
+                            <label><input type="radio" name="skill-1" value="1"> 1</label>
+                            <label><input type="radio" name="skill-1" value="2"> 2</label>
+                            <label><input type="radio" name="skill-1" value="3"> 3</label>
+                            <label><input type="radio" name="skill-1" value="4"> 4</label>
+                            <label><input type="radio" name="skill-1" value="5"> 5</label>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label>2. I can investigate sources and evaluate author credibility effectively.</label>
+                        <div style="display: flex; gap: 1rem; margin-top: 0.5rem;">
+                            <label><input type="radio" name="skill-2" value="1"> 1</label>
+                            <label><input type="radio" name="skill-2" value="2"> 2</label>
+                            <label><input type="radio" name="skill-2" value="3"> 3</label>
+                            <label><input type="radio" name="skill-2" value="4"> 4</label>
+                            <label><input type="radio" name="skill-2" value="5"> 5</label>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label>3. I can identify bias and recognize whose perspectives are included or excluded.</label>
+                        <div style="display: flex; gap: 1rem; margin-top: 0.5rem;">
+                            <label><input type="radio" name="skill-3" value="1"> 1</label>
+                            <label><input type="radio" name="skill-3" value="2"> 2</label>
+                            <label><input type="radio" name="skill-3" value="3"> 3</label>
+                            <label><input type="radio" name="skill-3" value="4"> 4</label>
+                            <label><input type="radio" name="skill-3" value="5"> 5</label>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label>4. I can seek out and consider alternative interpretations of information.</label>
+                        <div style="display: flex; gap: 1rem; margin-top: 0.5rem;">
+                            <label><input type="radio" name="skill-4" value="1"> 1</label>
+                            <label><input type="radio" name="skill-4" value="2"> 2</label>
+                            <label><input type="radio" name="skill-4" value="3"> 3</label>
+                            <label><input type="radio" name="skill-4" value="4"> 4</label>
+                            <label><input type="radio" name="skill-4" value="5"> 5</label>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label>5. I can question assumptions presented as "natural" or "common sense."</label>
+                        <div style="display: flex; gap: 1rem; margin-top: 0.5rem;">
+                            <label><input type="radio" name="skill-5" value="1"> 1</label>
+                            <label><input type="radio" name="skill-5" value="2"> 2</label>
+                            <label><input type="radio" name="skill-5" value="3"> 3</label>
+                            <label><input type="radio" name="skill-5" value="4"> 4</label>
+                            <label><input type="radio" name="skill-5" value="5"> 5</label>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label>6. I can identify rhetorical strategies and logical fallacies in persuasive
+                            texts.</label>
+                        <div style="display: flex; gap: 1rem; margin-top: 0.5rem;">
+                            <label><input type="radio" name="skill-6" value="1"> 1</label>
+                            <label><input type="radio" name="skill-6" value="2"> 2</label>
+                            <label><input type="radio" name="skill-6" value="3"> 3</label>
+                            <label><input type="radio" name="skill-6" value="4"> 4</label>
+                            <label><input type="radio" name="skill-6" value="5"> 5</label>
+                        </div>
+                    </div>
+                </div>
+
+                <h3>Part 2: Reflective Questions</h3>
+
+                <div class="input-group">
+                    <label for="reflect-change">How has your approach to reading online content changed after completing
+                        this module? Give specific examples.</label>
+                    <textarea id="reflect-change"
+                        placeholder="Describe specific changes in how you read and evaluate information..."></textarea>
+                </div>
+
+                <div class="input-group">
+                    <label for="reflect-challenging">Which strategy was most challenging for you to apply? Why?</label>
+                    <textarea id="reflect-challenging"
+                        placeholder="Reflect on difficulties and how you might overcome them..."></textarea>
+                </div>
+
+                <div class="input-group">
+                    <label for="reflect-useful">Which strategy do you think will be most useful in your daily life? How
+                        will you use it?</label>
+                    <textarea id="reflect-useful"
+                        placeholder="Describe practical applications in your studies or daily activities..."></textarea>
+                </div>
+
+                <div class="input-group">
+                    <label for="reflect-ai">How has your understanding of AI-generated content and deepfakes changed?
+                        What concerns or questions do you still have?</label>
+                    <textarea id="reflect-ai"
+                        placeholder="Share your evolving understanding and remaining questions..."></textarea>
+                </div>
+
+                <div class="input-group">
+                    <label for="reflect-goals">What are your goals for continuing to develop these critical reading
+                        skills? What will you do next?</label>
+                    <textarea id="reflect-goals"
+                        placeholder="Set concrete goals for continued practice and improvement..."></textarea>
+                </div>
+
+                <h3>Part 3: Application Plan</h3>
+
+                <div class="input-group">
+                    <label for="app-scenario">Describe a specific situation in the next week where you plan to apply
+                        these critical reading strategies.</label>
+                    <textarea id="app-scenario"
+                        placeholder="Be specific about when, where, and how you'll practice..."></textarea>
+                </div>
+
+                <div class="input-group">
+                    <label for="app-share">How might you share what you've learned with friends, classmates, or family
+                        members?</label>
+                    <textarea id="app-share"
+                        placeholder="Plan how to help others develop these important skills..."></textarea>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn" onclick="exportSelfAssessment()">
+                        📥 Download My Self-Assessment
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentTab = 'overview';
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+            currentTab = tabName;
+
+            // Track module starts (for "In Progress" status)
+            trackModuleStart(tabName);
+        }
+
+        function trackModuleStart(tabName) {
+            // Map tab names to module numbers
+            const moduleMap = {
+                'critical-reading': 1,
+                'strategy1': 2,
+                'strategy2': 3,
+                'strategy3': 4,
+                'strategy4': 5,
+                'strategy5': 6
+            };
+
+            const moduleNum = moduleMap[tabName];
+            if (moduleNum) {
+                const completedModules = JSON.parse(localStorage.getItem('completedModules') || '[]');
+                const startedModules = JSON.parse(localStorage.getItem('startedModules') || '[]');
+
+                // Only mark as started if not already completed
+                if (!completedModules.includes(moduleNum) && !startedModules.includes(moduleNum)) {
+                    startedModules.push(moduleNum);
+                    localStorage.setItem('startedModules', JSON.stringify(startedModules));
+                    updateProgressDashboard();
+                }
+            }
+        }
+
+        function autoSave() {
+            const inputs = document.querySelectorAll('textarea, input[type="text"], input[type="url"]');
+            inputs.forEach(input => {
+                const savedValue = localStorage.getItem(input.id);
+                if (savedValue) {
+                    input.value = savedValue;
+                }
+
+                input.addEventListener('input', function () {
+                    localStorage.setItem(this.id, this.value);
+                });
+            });
+        }
+
+        function initializeCompletionTracking() {
+            const completed = JSON.parse(localStorage.getItem('completedModules') || '[]');
+            updateProgressDisplay(completed);
+
+            if (completed.length === 6) {
+                showCertificate();
+            }
+        }
+
+        function updateProgressDashboard() {
+            const completedModules = JSON.parse(localStorage.getItem('completedModules') || '[]');
+            const startedModules = JSON.parse(localStorage.getItem('startedModules') || '[]');
+
+            // Update each module status
+            for (let i = 1; i <= 6; i++) {
+                const statusElement = document.getElementById(`status-module-${i}`);
+                if (statusElement) {
+                    if (completedModules.includes(i)) {
+                        statusElement.textContent = 'Completed';
+                        statusElement.className = 'module-status status-completed';
+                    } else if (startedModules.includes(i)) {
+                        statusElement.textContent = 'In Progress';
+                        statusElement.className = 'module-status status-in-progress';
+                    } else {
+                        statusElement.textContent = 'Not Yet Started';
+                        statusElement.className = 'module-status status-not-started';
+                    }
+                }
+            }
+        }
+
+        function completeModule(moduleNum, moduleName) {
+            let completed = JSON.parse(localStorage.getItem('completedModules') || '[]');
+            let started = JSON.parse(localStorage.getItem('startedModules') || '[]');
+
+            if (!completed.includes(moduleNum)) {
+                completed.push(moduleNum);
+                localStorage.setItem('completedModules', JSON.stringify(completed));
+
+                // Remove from started modules when completed
+                started = started.filter(m => m !== moduleNum);
+                localStorage.setItem('startedModules', JSON.stringify(started));
+
+                // Unlock next module
+                unlockNextModule(moduleNum);
+
+                updateProgressDisplay(completed);
+                updateProgressDashboard();
+                exportModuleResponses(moduleNum, moduleName);
+                showCompletionMessage(moduleNum, moduleName);
+
+                if (completed.length === 6) {
+                    setTimeout(() => showCertificate(), 1000);
+                }
+            } else {
+                alert('You have already completed this module!');
+            }
+        }
+
+        function completePractice(practiceNum) {
+            const practiceSection = document.getElementById(`practice-${practiceNum}`);
+            if (!practiceSection) return;
+
+            // Check if practice has responses
+            const inputs = practiceSection.querySelectorAll('textarea');
+            let hasResponses = false;
+            inputs.forEach(input => {
+                if (input.value && input.value.trim()) {
+                    hasResponses = true;
+                }
+            });
+
+            if (!hasResponses) {
+                alert('Please complete the practice questions before submitting.');
+                return;
+            }
+
+            // Mark practice as completed
+            let completedPractices = JSON.parse(localStorage.getItem('completedPractices') || '[]');
+            if (!completedPractices.includes(practiceNum)) {
+                completedPractices.push(practiceNum);
+                localStorage.setItem('completedPractices', JSON.stringify(completedPractices));
+
+                // Add visual completion indicator
+                practiceSection.classList.add('practice-completed');
+
+                // Add completion badge if not already present
+                if (!practiceSection.querySelector('.completion-badge')) {
+                    const badge = document.createElement('div');
+                    badge.className = 'completion-badge';
+                    badge.innerHTML = '✓ Completed';
+                    practiceSection.appendChild(badge);
+                }
+
+                // Unlock next module
+                unlockNextModule(practiceNum);
+
+                showCompletionMessage(`Practice ${practiceNum}`, `Practice Exercise ${practiceNum}`);
+            } else {
+                alert('You have already completed this practice!');
+            }
+        }
+
+        function exportPracticeResponses() {
+            const studentName = localStorage.getItem('studentName') || 'Unknown Student';
+            const studentSection = localStorage.getItem('studentSection') || 'Unknown Section';
+            const timestamp = new Date().toLocaleString();
+
+            let exportText = `========================================\n`;
+            exportText += `PRACTICE LIBRARY RESPONSES\n`;
+            exportText += `========================================\n\n`;
+            exportText += `Student Name: ${studentName}\n`;
+            exportText += `Section: ${studentSection}\n`;
+            exportText += `Export Date: ${timestamp}\n\n`;
+
+            for (let i = 1; i <= 5; i++) {
+                const practiceSection = document.getElementById(`practice-${i}`);
+                if (practiceSection) {
+                    const title = practiceSection.querySelector('h3').textContent;
+                    exportText += `\n--- ${title} ---\n\n`;
+
+                    const inputs = practiceSection.querySelectorAll('textarea');
+                    let responseCount = 0;
+
+                    inputs.forEach((input) => {
+                        if (input.value && input.value.trim()) {
+                            responseCount++;
+                            const label = input.previousElementSibling?.textContent || `Response ${responseCount}`;
+                            exportText += `${responseCount}. ${label}\n`;
+                            exportText += `${input.value.trim()}\n\n`;
+                        }
+                    });
+
+                    if (responseCount === 0) {
+                        exportText += `No responses recorded.\n\n`;
+                    }
+                }
+            }
+
+            const blob = new Blob([exportText], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Practice-Library-${studentName.replace(/\s+/g, '-')}-${new Date().toISOString().split('T')[0]}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function exportModuleResponses(moduleNum, moduleName) {
+            const studentName = localStorage.getItem('studentName') || 'Unknown Student';
+            const studentSection = localStorage.getItem('studentSection') || 'Unknown Section';
+            const timestamp = new Date().toLocaleString();
+            const moduleIds = ['critical-reading', 'strategy1', 'strategy2', 'strategy3', 'strategy4', 'strategy5'];
+            const moduleDiv = document.getElementById(moduleIds[moduleNum - 1]);
+
+            let exportText = `========================================\n`;
+            exportText += `MODULE ${moduleNum}: ${moduleName}\n`;
+            exportText += `========================================\n\n`;
+            exportText += `Student Name: ${studentName}\n`;
+            exportText += `Section: ${studentSection}\n`;
+            exportText += `Submission Date: ${timestamp}\n\n`;
+
+            if (moduleDiv) {
+                const inputs = moduleDiv.querySelectorAll('textarea, input[type="text"], input[type="url"]');
+                let responseCount = 0;
+
+                inputs.forEach((input, index) => {
+                    if (input.value && input.value.trim()) {
+                        responseCount++;
+                        const fieldName = input.id || input.name || `Response ${index + 1}`;
+                        const label = input.previousElementSibling && input.previousElementSibling.tagName === 'LABEL'
+                            ? input.previousElementSibling.textContent
+                            : fieldName;
+
+                        exportText += `${responseCount}. ${label}\n`;
+                        exportText += `${input.value.trim()}\n\n`;
+                    }
+                });
+
+                if (responseCount === 0) {
+                    exportText += `No responses recorded for this module.\n\n`;
+                }
+            } else {
+                exportText += `Module content not found.\n\n`;
+            }
+
+            exportText += `========================================\n`;
+            exportText += `End of Module ${moduleNum} Responses\n`;
+            exportText += `========================================\n`;
+
+            const blob = new Blob([exportText], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            const cleanName = studentName.replace(/\s+/g, '-');
+            const cleanModule = moduleName.replace(/\s+/g, '-');
+            a.download = `Module-${moduleNum}-${cleanModule}-${cleanName}-${new Date().toISOString().split('T')[0]}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function updateProgressDisplay(completed) {
+            const percentage = (completed.length / 6) * 100;
+            const progressBar = document.getElementById('progressBar');
+            if (progressBar) {
+                progressBar.style.width = percentage + '%';
+                progressBar.textContent = percentage > 0 ? Math.round(percentage) + '%' : '';
+            }
+
+            const completionText = document.getElementById('completedCount');
+            if (completionText) {
+                completionText.textContent = completed.length;
+            }
+
+            const indicators = document.querySelectorAll('.progress-indicator');
+            indicators.forEach((indicator, index) => {
+                const moduleNum = index + 1;
+                if (completed.includes(moduleNum)) {
+                    indicator.textContent = '✓';
+                    indicator.classList.add('completed');
+                } else {
+                    indicator.textContent = '○';
+                    indicator.classList.remove('completed');
+                }
+            });
+
+            updateBadges(completed.length);
+
+            const progressModules = document.getElementById('progress-modules');
+            if (progressModules) {
+                progressModules.textContent = `${completed.length}/6`;
+            }
+
+            const progressPercentage = document.getElementById('progress-percentage');
+            if (progressPercentage) {
+                progressPercentage.textContent = Math.round(percentage) + '%';
+            }
+        }
+
+        function updateBadges(completedCount) {
+            const badges = [
+                { id: 'badge-beginner', threshold: 1 },
+                { id: 'badge-intermediate', threshold: 3 },
+                { id: 'badge-advanced', threshold: 6 }
+            ];
+
+            badges.forEach(badge => {
+                const badgeEl = document.getElementById(badge.id);
+                if (badgeEl) {
+                    if (completedCount >= badge.threshold) {
+                        badgeEl.classList.add('earned');
+                        badgeEl.classList.remove('locked');
+                    }
+                }
+            });
+        }
+
+        function showCompletionMessage(moduleNum, moduleName) {
+            const message = document.createElement('div');
+            message.className = 'completion-popup';
+            message.innerHTML = `
+                <div class="completion-popup-content">
+                    <h2>🎉 ${moduleNum} Completed!</h2>
+                    <p><strong>${moduleName}</strong></p>
+                    <p>✓ Your responses have been saved and downloaded</p>
+                    <p>✓ Progress updated</p>
+                    <button class="btn" onclick="this.parentElement.parentElement.remove()">Continue</button>
+                </div>
+            `;
+            document.body.appendChild(message);
+
+            setTimeout(() => {
+                if (document.body.contains(message)) {
+                    message.remove();
+                }
+            }, 5000);
+        }
+
+        function showCertificate() {
+            const certContainer = document.getElementById('certificateContainer');
+            if (certContainer) {
+                certContainer.style.display = 'block';
+                certContainer.scrollIntoView({ behavior: 'smooth' });
+
+                const dateEl = document.getElementById('certDate');
+                if (dateEl) {
+                    const date = new Date().toLocaleDateString('en-US', {
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric'
+                    });
+                    dateEl.textContent = date;
+                }
+
+                const nameEl = document.getElementById('certStudentName');
+                let studentName = localStorage.getItem('studentName');
+                if (!studentName || studentName === '___________________________') {
+                    studentName = prompt('Enter your full name for the certificate:');
+                    if (studentName) {
+                        localStorage.setItem('studentName', studentName);
+                    }
+                }
+                if (nameEl && studentName) {
+                    nameEl.textContent = studentName.toUpperCase();
+                }
+            }
+        }
+
+        function downloadCertificate() {
+            window.print();
+        }
+
+        function exportAllModuleResponses() {
+            let exportText = `========================================\n`;
+            exportText += `CRITICAL READING AND AI LITERACY MODULE\n`;
+            exportText += `ALL MODULE RESPONSES\n`;
+            exportText += `========================================\n\n`;
+            exportText += `Completion Date: ${new Date().toLocaleString()}\n`;
+            exportText += `Student: ${localStorage.getItem('studentName') || 'Not specified'}\n`;
+            exportText += `Modules Completed: 6/6\n\n`;
+
+            const moduleNames = [
+                'Critical Reading Basics',
+                'Source Investigation',
+                'Bias Detection',
+                'Alternative Readings',
+                'Questioning Naturalness',
+                'Rhetorical Strategies'
+            ];
+
+            const moduleIds = ['critical-reading', 'strategy1', 'strategy2', 'strategy3', 'strategy4', 'strategy5'];
+
+            for (let i = 0; i < 6; i++) {
+                exportText += `\n========================================\n`;
+                exportText += `MODULE ${i + 1}: ${moduleNames[i]}\n`;
+                exportText += `========================================\n\n`;
+
+                const moduleDiv = document.getElementById(moduleIds[i]);
+                if (moduleDiv) {
+                    const inputs = moduleDiv.querySelectorAll('textarea, input[type="text"], input[type="url"]');
+                    let responseCount = 0;
+
+                    inputs.forEach((input, index) => {
+                        if (input.value && input.value.trim()) {
+                            responseCount++;
+                            const fieldName = input.id || input.name || `Response ${index + 1}`;
+                            const label = input.previousElementSibling && input.previousElementSibling.tagName === 'LABEL'
+                                ? input.previousElementSibling.textContent
+                                : fieldName;
+
+                            exportText += `${responseCount}. ${label}\n`;
+                            exportText += `${input.value.trim()}\n\n`;
+                        }
+                    });
+
+                    if (responseCount === 0) {
+                        exportText += `No responses recorded.\n\n`;
+                    }
+                }
+            }
+
+            const blob = new Blob([exportText], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Critical-Reading-All-Modules-${new Date().toISOString().split('T')[0]}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function clearAllModuleData() {
+            if (confirm('⚠️ WARNING: This will delete ALL your module responses and progress. This cannot be undone. Are you sure?')) {
+                if (confirm('Are you ABSOLUTELY sure? Your work will be permanently deleted.')) {
+                    localStorage.clear();
+                    alert('All data has been cleared. The page will now reload.');
+                    location.reload();
+                }
+            }
+        }
+
+        function exportSelfAssessment() {
+            const studentName = localStorage.getItem('studentName') || 'Unknown Student';
+            const studentSection = localStorage.getItem('studentSection') || 'Unknown Section';
+            const timestamp = new Date().toLocaleString();
+
+            let exportText = `========================================\n`;
+            exportText += `SELF-ASSESSMENT AND REFLECTION\n`;
+            exportText += `Critical Reading and AI Literacy Module\n`;
+            exportText += `========================================\n\n`;
+            exportText += `Student Name: ${studentName}\n`;
+            exportText += `Section: ${studentSection}\n`;
+            exportText += `Date: ${timestamp}\n\n`;
+
+            exportText += `--- SKILLS CONFIDENCE RATINGS ---\n\n`;
+            const skills = [
+                'I can distinguish between basic reading comprehension and critical reading.',
+                'I can investigate sources and evaluate author credibility effectively.',
+                'I can identify bias and recognize whose perspectives are included or excluded.',
+                'I can seek out and consider alternative interpretations of information.',
+                'I can question assumptions presented as "natural" or "common sense."',
+                'I can identify rhetorical strategies and logical fallacies in persuasive texts.'
+            ];
+
+            skills.forEach((skill, index) => {
+                const rating = document.querySelector(`input[name="skill-${index + 1}"]:checked`);
+                exportText += `${index + 1}. ${skill}\n`;
+                exportText += `   Confidence Level: ${rating ? rating.value + '/5' : 'Not rated'}\n\n`;
+            });
+
+            exportText += `\n--- REFLECTIVE RESPONSES ---\n\n`;
+
+            const reflectionFields = [
+                { id: 'reflect-change', label: 'How has your approach changed?' },
+                { id: 'reflect-challenging', label: 'Which strategy was most challenging?' },
+                { id: 'reflect-useful', label: 'Which strategy will be most useful?' },
+                { id: 'reflect-ai', label: 'Understanding of AI-generated content' },
+                { id: 'reflect-goals', label: 'Goals for continued development' },
+                { id: 'app-scenario', label: 'Planned application scenario' },
+                { id: 'app-share', label: 'How to share learning with others' }
+            ];
+
+            reflectionFields.forEach(field => {
+                const input = document.getElementById(field.id);
+                exportText += `${field.label}\n`;
+                exportText += `${input && input.value ? input.value.trim() : 'No response provided'}\n\n`;
+            });
+
+            const blob = new Blob([exportText], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            const cleanName = studentName.replace(/\s+/g, '-');
+            a.download = `Self-Assessment-${cleanName}-${new Date().toISOString().split('T')[0]}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // Initialize completed practices on load
+        function initializePracticeTracking() {
+            const completedPractices = JSON.parse(localStorage.getItem('completedPractices') || '[]');
+            completedPractices.forEach(practiceNum => {
+                const practiceSection = document.getElementById(`practice-${practiceNum}`);
+                if (practiceSection) {
+                    practiceSection.classList.add('practice-completed');
+                    if (!practiceSection.querySelector('.completion-badge')) {
+                        const badge = document.createElement('div');
+                        badge.className = 'completion-badge';
+                        badge.innerHTML = '✓ Completed';
+                        practiceSection.appendChild(badge);
+                    }
+                }
+            });
+        }
+
+        // ===== LOGIN SYSTEM =====
+        function checkLogin() {
+            const studentName = localStorage.getItem('studentName');
+            const studentSection = localStorage.getItem('studentSection');
+
+            if (!studentName || !studentSection) {
+                document.getElementById('loginOverlay').style.display = 'flex';
+                return false;
+            }
+            return true;
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+
+            const name = document.getElementById('studentNameInput').value.trim();
+            const section = document.getElementById('studentSectionInput').value.trim();
+
+            if (name && section) {
+                localStorage.setItem('studentName', name);
+                localStorage.setItem('studentSection', section);
+                localStorage.setItem('loginTimestamp', new Date().toISOString());
+
+                document.getElementById('loginOverlay').style.display = 'none';
+
+                // Update welcome message with student's first name
+                updateWelcomeMessage();
+            } else {
+                document.getElementById('loginError').style.display = 'block';
+            }
+        }
+
+        // Update welcome message with student's first name
+        function updateWelcomeMessage() {
+            const fullName = localStorage.getItem('studentName');
+            if (fullName) {
+                // Extract first name (everything before the first space)
+                const firstName = fullName.split(' ')[0];
+                const welcomeElement = document.getElementById('welcomeMessage');
+                if (welcomeElement) {
+                    welcomeElement.textContent = `Welcome, ${firstName}!`;
+                }
+            }
+        }
+
+        // ===== PROGRESSIVE UNLOCK SYSTEM =====
+        function checkModuleUnlock() {
+            const moduleUnlocks = JSON.parse(localStorage.getItem('moduleUnlocks') || '{"1": true}');
+
+            // Lock/unlock module exercise sections based on previous module completion
+            for (let i = 2; i <= 6; i++) {
+                const moduleExercise = document.getElementById(`module${i}-exercise`);
+                if (moduleExercise) {
+                    if (moduleUnlocks[i]) {
+                        moduleExercise.classList.remove('exercise-locked');
+                    } else {
+                        moduleExercise.classList.add('exercise-locked');
+                    }
+                }
+            }
+        }
+
+        function unlockNextModule(currentModuleNum) {
+            const moduleUnlocks = JSON.parse(localStorage.getItem('moduleUnlocks') || '{"1": true}');
+            const nextModule = currentModuleNum + 1;
+
+            if (nextModule <= 6) {
+                moduleUnlocks[nextModule] = true;
+                localStorage.setItem('moduleUnlocks', JSON.stringify(moduleUnlocks));
+                checkModuleUnlock();
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            checkLogin();
+            updateWelcomeMessage(); // Update welcome message for logged-in students
+            checkModuleUnlock();
+            autoSave();
+            initializeCompletionTracking();
+            initializePracticeTracking();
+            updateProgressDashboard();
+            setInterval(updateProgressDashboard, 5000);
+        });
+    </script>
+</body>
+
+</html>
